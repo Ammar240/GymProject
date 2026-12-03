@@ -1,5 +1,9 @@
-﻿namespace Gym.Entities;
+﻿using Gym.Entities.Enums;
 
-public class Trainer
+namespace Gym.Entities;
+
+public class Trainer : GymUser
 {
+    // CreatedAt --> HireDate 
+    public Speciality  Speciality { get; set; }
 }

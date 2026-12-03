@@ -1,5 +1,11 @@
-﻿namespace Gym.Entities;
+﻿using Gym.Entities.Enums;
 
-public class Member
+namespace Gym.Entities;
+
+public class Member : GymUser
 {
+  
+    // CreatedAt --> JoinDate
+    public string? Photo { get; set; }
+
 }

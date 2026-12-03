@@ -1,5 +1,12 @@
 ﻿namespace Gym.Entities;
 
-public class Plan
+public class Plan : BaseEntity<int>
 {
+
+    public string Name { get; set; }
+    public string Descirption { get; set; }
+    public int DurationDays { get; set; }
+    public decimal Price { get; set; }
+    public bool IsActive { get; set; }
+
 }
