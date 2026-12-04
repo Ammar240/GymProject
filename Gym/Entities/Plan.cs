@@ -9,4 +9,5 @@ public class Plan : BaseEntity<int>
     public decimal Price { get; set; }
     public bool IsActive { get; set; }
 
+    public ICollection<MemberPlan> Members { get; set; } = new HashSet<MemberPlan>();
 }
