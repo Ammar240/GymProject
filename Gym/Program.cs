@@ -1,3 +1,8 @@
+using Gym.Contexts;
+using Gym.Repositories.Classes;
+using Gym.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
 namespace Gym
 {
     public class Program
@@ -8,6 +13,18 @@ namespace Gym
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+
+            // DI Container 
+            builder.Services.AddScoped<IPlanRepository, PlanRepository>(); // when any class asks for object of class that implements IPlanRepository --> inject it 
+
+            //builder.Services.AddScoped<GymDbContext>();
+
+            // inject object of GymDBContext when asked for
+            builder.Services.AddDbContext<GymDbContext>(options =>
+            {
+                // send these configuration with the object when creating it
+                options.UseSqlServer(builder.Configuration.GetConnectionString("Default"));
+            }); 
 
             var app = builder.Build();
 

@@ -9,16 +9,18 @@ namespace Gym.Controllers;
 public class PlansController : Controller
 {
 
-    private readonly IPlanRepository planRepository = new PlanRepository();
+    private readonly IPlanRepository _planRepository;  // slove it by Dependency injection
+
+    public PlansController(IPlanRepository planReopsitory) // Ask CLR to inject object form class that implements IPlanRepository at run time --> DI
+    {
+        _planRepository = planReopsitory;
+    }
+
 
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct = default)
     {
-        // using GymDbContext context = new GymDbContext();
-
-        // var plans = await context.Plans.ToListAsync();
-
-        var plans = await planRepository.GetAllAsync(ct);
+        var plans = await _planRepository.GetAllAsync(ct);
         return View(plans);
     }
 
