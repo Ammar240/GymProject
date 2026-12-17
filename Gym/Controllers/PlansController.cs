@@ -1,12 +1,17 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Gym.Contexts;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Gym.Controllers;
 
 public class PlansController: Controller
 {
-    public IActionResult Test()
+ 
+    public async Task<IActionResult> Index()
     {
-        return View(); // Razor page
+        using GymDbContext context = new GymDbContext();
+        var plans = await context.Plans.ToListAsync();
+        return View(plans);
     }
 
 }
