@@ -18,4 +18,23 @@ public class PlanRepository : IPlanRepository
     {
         return await _dbContext.Plans.AsNoTracking().ToListAsync();
     }
+
+    public async Task<Plan?> GetByIdAsync(int id, CancellationToken ct)
+    {
+        return await _dbContext.Plans.FindAsync(id, ct);
+    }
+
+    public async Task<int> UpdateAsync(CancellationToken ct)
+    {
+        try
+        {
+            return await _dbContext.SaveChangesAsync(ct);
+
+        }
+        catch(DbUpdateException ex)
+        {
+            Console.WriteLine(ex);
+            return 0;
+        }
+    }
 }

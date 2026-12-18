@@ -17,6 +17,8 @@ namespace Gym
             // DI Container 
             builder.Services.AddScoped<IPlanRepository, PlanRepository>(); // when any class asks for object of class that implements IPlanRepository --> inject it 
 
+            builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
+
             //builder.Services.AddScoped<GymDbContext>();
 
             // inject object of GymDBContext when asked for
@@ -25,6 +27,17 @@ namespace Gym
                 // send these configuration with the object when creating it
                 options.UseSqlServer(builder.Configuration.GetConnectionString("Default"));
             }); 
+
+
+            // How to add objects to DI Contaner
+                //Built-in service ---> buildto-in function  (MVC service)
+                //Library service  ---> Extenton Method Inside the package (AddDbContext service)
+                //User-defined Service
+                    //AddScoped 
+                    //AddSingleton
+                    //AddTrainsient
+
+
 
             var app = builder.Build();
 
