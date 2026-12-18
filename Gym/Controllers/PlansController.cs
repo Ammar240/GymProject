@@ -2,6 +2,7 @@
 using Gym.Entities;
 using Gym.Repositories.Classes;
 using Gym.Repositories.Interfaces;
+using Gym.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -24,7 +25,17 @@ public class PlansController : Controller
     public async Task<IActionResult> Index(CancellationToken ct = default)
     {
         var plans = await _planRepository.GetAllAsync(ct);
-        return View(plans);
+
+        var plansViewModel = plans.Select(P => new PlanViewModel()
+        {
+            Id = P.Id,
+            Name = P.Name,
+            Description = P.Descirption,
+            DurationDays = P.DurationDays,
+            Price = P.Price,
+            IsActive = P.IsActive
+        });
+        return View(plansViewModel);
     }
 
     [HttpGet]
@@ -32,8 +43,8 @@ public class PlansController : Controller
     {
 
         var plan = await _planRepository.GetByIdAsync(id, ct);
-        
-        if(plan is null || !plan.IsActive)
+
+        if (plan is null || !plan.IsActive)
         {
             //Show Error Message
             return RedirectToAction(nameof(Index));
@@ -47,14 +58,27 @@ public class PlansController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        return View(plan);
+        // Plan --> castin --> EditPlanViewModel
+        // Mappin
+
+        var planViewModel = new EditPlanViewModel()
+        {
+            Name = plan.Name,
+            Description = plan.Descirption,
+            DurationDays = plan.DurationDays,
+            Price = plan.Price
+        };
+
+        return View(planViewModel);
     }
 
     [HttpPost]
-    public async Task<IActionResult> Edit(Plan plan, CancellationToken ct)
+    public async Task<IActionResult> Edit(int id, EditPlanViewModel plan, CancellationToken ct)
     {
+        //check data
+        if (!ModelState.IsValid) return View(plan);
 
-        var planFromDb = await _planRepository.GetByIdAsync(plan.Id, ct);
+        var planFromDb = await _planRepository.GetByIdAsync(id, ct);
 
         if (planFromDb is null || !planFromDb.IsActive)
         {
@@ -62,7 +86,7 @@ public class PlansController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        var flag = await _membershipRepository.AnyAsync(M => M.PlanId == plan.Id && M.EndDate > DateTime.Now, ct);
+        var flag = await _membershipRepository.AnyAsync(M => M.PlanId == id && M.EndDate > DateTime.Now, ct);
 
         if (flag)
         {
@@ -74,14 +98,14 @@ public class PlansController : Controller
 
         planFromDb.Price = plan.Price;
         planFromDb.DurationDays = plan.DurationDays;
-        planFromDb.Descirption = plan.Descirption;
+        planFromDb.Descirption = plan.Description;
 
         planFromDb.UpdatedAt = DateTime.Now;
 
         // Save changes
         var result = await _planRepository.UpdateAsync(ct);
 
-        if(result > 0)
+        if (result > 0)
         {
             // Success message
             return RedirectToAction(nameof(Index));
@@ -89,6 +113,8 @@ public class PlansController : Controller
         }
 
         ModelState.AddModelError(string.Empty, "Failed To Edit Plan!");
+
+
 
         return View(plan);
     }
